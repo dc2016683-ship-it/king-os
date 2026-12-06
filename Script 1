@@ -9,6 +9,10 @@
 	- Speed Boost & Vel Edit force WalkSpeed = 16 every frame
 	- Actual movement is done only through AssemblyLinearVelocity
 	- Game only ever sees normal walk speed
+
+	Auto-Save (always on):
+	- Toggles, sliders, menu position and K button position are saved
+	  to KingOS_settings.json and restored on next execution
 ]]
 
 local env = (getgenv and getgenv()) or _G
@@ -171,7 +175,7 @@ local I18N = {
 		secAbout = "Acerca de y Versiones",
 		aboutBody = "KingOS Universal Pro\nOWN GAME BY KING OS\n\nToca el botón K para ocultar o abrir el panel. Puedes arrastrar el encabezado y el botón K.",
 		secVersionNotes = "Qué se Añade en las Versiones",
-		versionNotesText = "• v2.20: Base inicial de KingOS con fling multi-dirección y módulos principales.\n• v2.22.2: Desplazamiento más fluido y mejoras de estabilidad en Fly.\n• PRO 2 (2.23): FLING spin con velocidad extrema y nuevas opciones en Player, World y MM2.\n• PRO (2.33): Detección de Murder/Sheriff, botón Abrir lista de fling y botón Invisibilidad.\n• DeLuX Pro (2.32): Fix del descenso en Fly, Gravedad Baja (15), Reiniciar Cámara, Copiar Murder/Sheriff, Edit de Vel y contador de usuarios.\n• vPro3: Auto Collect Gun automático con auto-desactivado al recoger la pistola.\n• Velocity Bypass: Speed/Vel fuerzan WalkSpeed=16 y solo usan AssemblyLinearVelocity.",
+		versionNotesText = "• v2.20: Base inicial de KingOS con fling multi-dirección y módulos principales.\n• v2.22.2: Desplazamiento más fluido y mejoras de estabilidad en Fly.\n• PRO 2 (2.23): FLING spin con velocidad extrema y nuevas opciones en Player, World y MM2.\n• PRO (2.33): Detección de Murder/Sheriff, botón Abrir lista de fling y botón Invisibilidad.\n• DeLuX Pro (2.32): Fix del descenso en Fly, Gravedad Baja (15), Reiniciar Cámara, Copiar Murder/Sheriff, Edit de Vel y contador de usuarios.\n• vPro3: Auto Collect Gun automático con auto-desactivado al recoger la pistola.\n• Velocity Bypass: Speed/Vel fuerzan WalkSpeed=16 y solo usan AssemblyLinearVelocity.\n• Auto-Save: toggles, sliders y posiciones del menú y del botón K se guardan siempre.",
 
 		hiddenToast = "Oculto. Toca el botón K para abrir",
 		loadStarting = "Iniciando...",
@@ -299,7 +303,7 @@ local I18N = {
 		secAbout = "About & Versions",
 		aboutBody = "KingOS Universal Pro\nOWN GAME BY KING OS\n\nTap the K button to hide or open the panel. You can drag the header and the K button.",
 		secVersionNotes = "What's Added in Versions",
-		versionNotesText = "• v2.20: Initial KingOS base with multi-angle fling and core modules.\n• v2.22.2: Smoother movement and steadier Fly.\n• PRO 2 (2.23): FLING spin with extreme spin velocity and added Player, World and MM2 options.\n• PRO (2.33): Murder/Sheriff detection, Open Fling List button, and Invisibility button.\n• DeLuX Pro (2.32): Fly drop fix, Low Gravity (15), Reset Camera, Copy Murder/Sheriff, Vel Edit, and user count.\n• vPro3: Automatic Gun Collect with auto-disable once picked up.\n• Velocity Bypass: Speed/Vel force WalkSpeed=16 and only use AssemblyLinearVelocity.",
+		versionNotesText = "• v2.20: Initial KingOS base with multi-angle fling and core modules.\n• v2.22.2: Smoother movement and steadier Fly.\n• PRO 2 (2.23): FLING spin with extreme spin velocity and added Player, World and MM2 options.\n• PRO (2.33): Murder/Sheriff detection, Open Fling List button, and Invisibility button.\n• DeLuX Pro (2.32): Fly drop fix, Low Gravity (15), Reset Camera, Copy Murder/Sheriff, Vel Edit, and user count.\n• vPro3: Automatic Gun Collect with auto-disable once picked up.\n• Velocity Bypass: Speed/Vel force WalkSpeed=16 and only use AssemblyLinearVelocity.\n• Auto-Save: toggles, sliders, menu and K button positions are always saved.",
 
 		hiddenToast = "Hidden. Tap the K button to open",
 		loadStarting = "Starting...",
@@ -374,6 +378,43 @@ pcall(function()
 	end
 end)
 local T = THEMES[currentTheme]
+
+-- ====================== AUTO-SAVE (always on) ======================
+local HttpService = game:GetService("HttpService")
+local SETTINGS_FILE = "KingOS_settings.json"
+local saveData = { toggles = {}, sliders = {}, pos = nil, btnPos = nil }
+pcall(function()
+	if isfile and readfile and isfile(SETTINGS_FILE) then
+		local d = HttpService:JSONDecode(readfile(SETTINGS_FILE))
+		if type(d) == "table" then
+			saveData.toggles = type(d.toggles) == "table" and d.toggles or {}
+			saveData.sliders = type(d.sliders) == "table" and d.sliders or {}
+			saveData.pos = d.pos
+			saveData.btnPos = d.btnPos
+		end
+	end
+end)
+local saveQueued = false
+local function saveSettings()
+	if saveQueued then return end
+	saveQueued = true
+	task.delay(0.5, function()
+		saveQueued = false
+		pcall(function()
+			if writefile then
+				writefile(SETTINGS_FILE, HttpService:JSONEncode(saveData))
+			end
+		end)
+	end)
+end
+local function packPos(u)
+	return { u.X.Scale, u.X.Offset, u.Y.Scale, u.Y.Offset }
+end
+local function unpackPos(t)
+	if type(t) == "table" and #t == 4 then
+		return UDim2.new(t[1], t[2], t[3], t[4])
+	end
+end
 
 local binders = {}
 local function refreshAll()
@@ -1113,6 +1154,11 @@ local main = new("CanvasGroup", {
 }, gui)
 corner(main, 16)
 local uiScale = new("UIScale", { Scale = 1 }, main)
+
+-- restore saved menu position
+local p0 = unpackPos(saveData.pos)
+if p0 then main.Position = p0 end
+
 local mainStroke = stroke(main, 2.5)
 bind(function()
 	main.BackgroundColor3 = T.bg
@@ -1434,6 +1480,9 @@ local function addToggle(page, textKey, descKey, default, callback)
 	corner(knob, 8)
 
 	local state = default
+	if type(saveData.toggles[textKey]) == "boolean" then
+		state = saveData.toggles[textKey]
+	end
 	local function render(animate)
 		pill.BackgroundColor3 = state and T.accent or T.bg3
 		local pos = state and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
@@ -1457,21 +1506,32 @@ local function addToggle(page, textKey, descKey, default, callback)
 	function api.set(v)
 		state = v
 		render(true)
+		saveData.toggles[textKey] = v
+		saveSettings()
 		callback(v)
 	end
 	function api.sync(v)
 		state = v
 		render(true)
+		saveData.toggles[textKey] = v
+		saveSettings()
 	end
 	pill.MouseButton1Click:Connect(function()
 		api.set(not state)
 	end)
+	saveData.toggles[textKey] = state
+	if state ~= default then
+		task.defer(callback, state)
+	end
 	table.insert(allToggles, api)
 	return api
 end
 
 local function addSlider(page, textKey, min, max, default, callback)
 	local f = row(page, 58)
+	local savedV = saveData.sliders[textKey]
+	local hasSaved = type(savedV) == "number"
+	local startVal = hasSaved and math.clamp(savedV, min, max) or default
 	local lbl = new("TextLabel", {
 		Size = UDim2.new(1, -80, 0, 24),
 		Position = UDim2.new(0, 12, 0, 4),
@@ -1485,7 +1545,7 @@ local function addSlider(page, textKey, min, max, default, callback)
 		Size = UDim2.new(0, 60, 0, 24),
 		Position = UDim2.new(1, -72, 0, 4),
 		BackgroundTransparency = 1,
-		Text = tostring(default),
+		Text = tostring(startVal),
 		Font = Enum.Font.GothamBold,
 		TextSize = 14,
 		TextXAlignment = Enum.TextXAlignment.Right,
@@ -1503,7 +1563,7 @@ local function addSlider(page, textKey, min, max, default, callback)
 		BorderSizePixel = 0,
 	}, hit)
 	corner(bar, 3)
-	local rel0 = (default - min) / (max - min)
+	local rel0 = (startVal - min) / (max - min)
 	local fill = new("Frame", { Size = UDim2.new(rel0, 0, 1, 0), BorderSizePixel = 0 }, bar)
 	corner(fill, 3)
 	local knob = new("Frame", {
@@ -1534,6 +1594,8 @@ local function addSlider(page, textKey, min, max, default, callback)
 		fill.Size = UDim2.new(snapped, 0, 1, 0)
 		knob.Position = UDim2.new(snapped, 0, 0.5, 0)
 		valLbl.Text = tostring(val)
+		saveData.sliders[textKey] = val
+		saveSettings()
 		callback(val)
 	end
 	hit.InputBegan:Connect(function(input)
@@ -1555,6 +1617,11 @@ local function addSlider(page, textKey, min, max, default, callback)
 			page.ScrollingEnabled = true
 		end
 	end))
+
+	saveData.sliders[textKey] = startVal
+	if hasSaved then
+		task.defer(callback, startVal)
+	end
 end
 
 local function addButton(page, textKey, callback, danger)
@@ -2056,7 +2123,7 @@ bind(function()
 end)
 
 addSection(settingsPage, "secVersionNotes")
-local notesRow = row(settingsPage, 232)
+local notesRow = row(settingsPage, 260)
 local notesLbl = new("TextLabel", {
 	Size = UDim2.new(1, -24, 1, -16),
 	Position = UDim2.new(0, 12, 0, 8),
@@ -2081,6 +2148,8 @@ flyPad = new("Frame", {
 	Visible = false,
 	ZIndex = 12,
 }, gui)
+-- show the pad if Fly was restored from saved settings
+if S.fly then flyPad.Visible = true end
 local function padButton(text, y, setter)
 	local b = new("TextButton", {
 		Size = UDim2.new(1, 0, 0, 60),
@@ -2142,6 +2211,11 @@ local floatBtn = new("TextButton", {
 }, gui)
 corner(floatBtn, 27)
 local floatStroke = stroke(floatBtn, 2.5)
+
+-- restore saved K button position
+local bp0 = unpackPos(saveData.btnPos)
+if bp0 then floatBtn.Position = bp0 end
+
 bind(function()
 	floatBtn.BackgroundColor3 = T.bg
 	floatBtn.TextColor3 = T.accent
@@ -2175,7 +2249,10 @@ do
 	floatBtn.InputEnded:Connect(function(input)
 		if btnDragging and isPointer(input) then
 			btnDragging = false
-			if not btnMoved then
+			if btnMoved then
+				saveData.btnPos = packPos(floatBtn.Position)
+				saveSettings()
+			else
 				setOpen(not opened)
 			end
 		end
@@ -2214,7 +2291,11 @@ topBar.InputBegan:Connect(function(input)
 	end
 end)
 topBar.InputEnded:Connect(function(input)
-	if isPointer(input) then dragging = false end
+	if isPointer(input) then
+		dragging = false
+		saveData.pos = packPos(main.Position)
+		saveSettings()
+	end
 end)
 track(UserInputService.InputChanged:Connect(function(input)
 	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
@@ -2354,4 +2435,4 @@ task.spawn(function()
 	notify(L("loadedToast", VERSION))
 end)
 
-print("✅ KingOS Universal Pro " .. VERSION .. " + Velocity Bypass loaded")
+print("✅ KingOS Universal Pro " .. VERSION .. " + Velocity Bypass + Auto-Save loaded")
