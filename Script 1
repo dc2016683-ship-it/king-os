@@ -1,6 +1,11 @@
 --[[
 	KingOS Universal vPro3 (Fixed) | For Delta
 	OWN GAME BY KING OS
+
+	ESP Colors:
+	- Murder: Rojo
+	- Sheriff: Azul
+	- Innocent: Verde
 ]]
 
 local env = (getgenv and getgenv()) or _G
@@ -9,7 +14,6 @@ if env.KingOS_Unload then
 end
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Lighting = game:GetService("Lighting")
@@ -17,7 +21,6 @@ local TeleportService = game:GetService("TeleportService")
 local VirtualUser = game:GetService("VirtualUser")
 local Workspace = game:GetService("Workspace")
 local Stats = game:GetService("Stats")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 
@@ -129,8 +132,6 @@ local I18N = {
 		invisDesc = "Te hace semitransparente en local",
 		invisNoChar = "Invisibilidad: no se encontró personaje",
 		resetChar = "Reiniciar Personaje",
-		refreshChar = "Refrescar Personaje",
-		refreshToast = "Refrescando personaje...",
 
 		secEnv = "Entorno",
 		gravity = "Gravedad",
@@ -151,25 +152,18 @@ local I18N = {
 		fov = "Field of View",
 		resetFov = "Reiniciar FOV",
 		fovResetToast = "FOV reiniciado",
-		resetCamBtn = "Reiniciar Cámara",
-		resetCamToast = "Cámara reiniciada",
 
 		secRoles = "Murder, Sheriff e Inocente",
-		espMurder = "ESP MURDER",
-		espMurderDesc = "Resalta al jugador con cuchillo",
-		espSheriff = "ESP SHERIF",
-		espSheriffDesc = "Resalta al jugador con arma",
-		espInnocent = "ESP INNOCENT",
-		espInnocentDesc = "Resalta inocentes",
+		espMurder = "ESP MURDER (ROJO)",
+		espMurderDesc = "Resalta al jugador con cuchillo en rojo",
+		espSheriff = "ESP SHERIFF (AZUL)",
+		espSheriffDesc = "Resalta al jugador con arma en azul",
+		espInnocent = "ESP INNOCENT (VERDE)",
+		espInnocentDesc = "Resalta inocentes en verde",
 		murderInfoNone = "Murder: No detectado",
 		murderInfoFmt = "Murder: %s (@%s)",
 		sheriffInfoNone = "Sheriff: No detectado",
 		sheriffInfoFmt = "Sheriff: %s (@%s)",
-		copyTargetsBtn = "Copiar Usuario Murder / Sheriff",
-		copyTargetsNone = "No hay Murder ni Sheriff detectado",
-		copyTargetsToast = "Copiado: %s",
-		openFlingList = "Abrir lista de fling",
-		openFlingListToast = "Abriendo lista de fling...",
 		autoCollectGun = "Auto Collect Gun",
 		autoCollectGunDesc = "Recoge la pistola tirada y se desactiva solo",
 		autoGunCollected = "¡Gun recogida! Auto Collect desactivado",
@@ -184,7 +178,6 @@ local I18N = {
 		secAppearance = "Apariencia",
 		rainbowBorder = "Rainbow Border",
 		rainbowDesc = "Color de borde animado",
-		panelAlpha = "Transparencia del Panel %",
 		uiScale = "Escala de UI %",
 
 		secGeneral = "General",
@@ -206,16 +199,7 @@ local I18N = {
 		langChangedEs = "Idioma cambiado a Español",
 		langChangedEn = "Language switched to English",
 
-		secAbout = "Acerca de y Versiones",
-		aboutBody = "KingOS Universal Pro\nOWN GAME BY KING OS\n\nToca el botón K para ocultar o abrir el panel.",
-		secVersionNotes = "Notas de Versión",
-		versionNotesText = "• vPro3 Fixed: Sin CanvasGroup problemático, limpieza segura de loops y mejor soporte en Delta.",
-
 		hiddenToast = "Oculto. Toca el botón K para abrir",
-		loadStarting = "Iniciando...",
-		loadStep1 = "Cargando módulos...",
-		loadStep2 = "Aplicando tema...",
-		loadStep3 = "Listo",
 		loadedToast = "KingOS %s cargado",
 	},
 	en = {
@@ -269,8 +253,6 @@ local I18N = {
 		invisDesc = "Local semi-transparent mode",
 		invisNoChar = "Invisibility: no character found",
 		resetChar = "Reset Character",
-		refreshChar = "Refresh Character",
-		refreshToast = "Refreshing character...",
 
 		secEnv = "Environment",
 		gravity = "Gravity",
@@ -291,25 +273,18 @@ local I18N = {
 		fov = "Field of View",
 		resetFov = "Reset FOV",
 		fovResetToast = "FOV reset",
-		resetCamBtn = "Reset Camera",
-		resetCamToast = "Camera reset",
 
 		secRoles = "Murder, Sheriff & Innocent",
-		espMurder = "ESP MURDER",
-		espMurderDesc = "Highlights knife holder",
-		espSheriff = "ESP SHERIF",
-		espSheriffDesc = "Highlights gun holder",
-		espInnocent = "ESP INNOCENT",
-		espInnocentDesc = "Highlights innocents",
+		espMurder = "ESP MURDER (RED)",
+		espMurderDesc = "Highlights knife holder in red",
+		espSheriff = "ESP SHERIFF (BLUE)",
+		espSheriffDesc = "Highlights gun holder in blue",
+		espInnocent = "ESP INNOCENT (GREEN)",
+		espInnocentDesc = "Highlights innocents in green",
 		murderInfoNone = "Murder: Not detected",
 		murderInfoFmt = "Murder: %s (@%s)",
 		sheriffInfoNone = "Sheriff: Not detected",
 		sheriffInfoFmt = "Sheriff: %s (@%s)",
-		copyTargetsBtn = "Copy Murder / Sheriff Username",
-		copyTargetsNone = "No Murder or Sheriff detected",
-		copyTargetsToast = "Copied: %s",
-		openFlingList = "Open Fling List",
-		openFlingListToast = "Opening fling list...",
 		autoCollectGun = "Auto Collect Gun",
 		autoCollectGunDesc = "Collects dropped gun and disables itself",
 		autoGunCollected = "Gun collected! Auto Collect disabled",
@@ -324,7 +299,6 @@ local I18N = {
 		secAppearance = "Appearance",
 		rainbowBorder = "Rainbow Border",
 		rainbowDesc = "Animated border color",
-		panelAlpha = "Panel Transparency %",
 		uiScale = "UI Scale %",
 
 		secGeneral = "General",
@@ -346,16 +320,7 @@ local I18N = {
 		langChangedEs = "Idioma cambiado a Español",
 		langChangedEn = "Language switched to English",
 
-		secAbout = "About & Versions",
-		aboutBody = "KingOS Universal Pro\nOWN GAME BY KING OS\n\nTap K to hide or open the panel.",
-		secVersionNotes = "Version Notes",
-		versionNotesText = "• vPro3 Fixed: Safer GUI containers, clean loop teardown, and better Delta stability.",
-
 		hiddenToast = "Hidden. Tap K to open",
-		loadStarting = "Starting...",
-		loadStep1 = "Loading modules...",
-		loadStep2 = "Applying theme...",
-		loadStep3 = "Ready",
 		loadedToast = "KingOS %s loaded",
 	},
 }
@@ -459,38 +424,23 @@ end
 
 -- ====================== HELPERS ======================
 local conns = {}
-local function track(c)
-	table.insert(conns, c)
-	return c
-end
-
+local function track(c) table.insert(conns, c); return c end
 local function new(class, props, parent)
 	local o = Instance.new(class)
 	for k, v in pairs(props) do o[k] = v end
 	if parent then o.Parent = parent end
 	return o
 end
-
-local function corner(p, r)
-	return new("UICorner", { CornerRadius = UDim.new(0, r or 8) }, p)
-end
-
-local function stroke(p, th)
-	return new("UIStroke", { Thickness = th or 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p)
-end
-
+local function corner(p, r) return new("UICorner", { CornerRadius = UDim.new(0, r or 8) }, p) end
+local function stroke(p, th) return new("UIStroke", { Thickness = th or 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, p) end
 local orderCounter = 0
 local function nextOrder() orderCounter += 1; return orderCounter end
-
 local function isPointer(input)
 	return input.UserInputType == Enum.UserInputType.MouseButton1
 		or input.UserInputType == Enum.UserInputType.Touch
 end
-
 local function getPing()
-	local ok, v = pcall(function()
-		return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()
-	end)
+	local ok, v = pcall(function() return Stats.Network.ServerStatsItem["Data Ping"]:GetValue() end)
 	return ok and math.floor(v) or 0
 end
 
@@ -535,9 +485,7 @@ local lightOrig = {
 	ClockTime = Lighting.ClockTime,
 }
 local function restoreLight(keys)
-	for _, k in ipairs(keys) do
-		pcall(function() Lighting[k] = lightOrig[k] end)
-	end
+	for _, k in ipairs(keys) do pcall(function() Lighting[k] = lightOrig[k] end) end
 end
 
 -- ====================== GUI ROOT ======================
@@ -565,30 +513,12 @@ new("UIListLayout", { VerticalAlignment = Enum.VerticalAlignment.Bottom, Padding
 
 notify = function(text)
 	if streamOn or not alive then return end
-	local f = new("Frame", {
-		Size = UDim2.new(1, 0, 0, 40),
-		BackgroundColor3 = T.bg2,
-		BackgroundTransparency = 0.08,
-		LayoutOrder = nextOrder(),
-		ZIndex = 51,
-	}, toastHolder)
+	local f = new("Frame", { Size = UDim2.new(1, 0, 0, 40), BackgroundColor3 = T.bg2, BackgroundTransparency = 0.08, LayoutOrder = nextOrder(), ZIndex = 51 }, toastHolder)
 	corner(f, 10)
 	local st = stroke(f, 1.2); st.Color = T.bg3
 	new("Frame", { Size = UDim2.new(0, 4, 1, 0), BackgroundColor3 = T.accent, BorderSizePixel = 0 }, f)
-	new("TextLabel", {
-		Size = UDim2.new(1, -24, 1, 0),
-		Position = UDim2.new(0, 16, 0, 0),
-		BackgroundTransparency = 1,
-		Text = text,
-		TextColor3 = T.text,
-		Font = Enum.Font.GothamMedium,
-		TextSize = 13,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	}, f)
-	task.delay(2.6, function()
-		if f and f.Parent then pcall(function() f:Destroy() end) end
-	end)
+	new("TextLabel", { Size = UDim2.new(1, -24, 1, 0), Position = UDim2.new(0, 16, 0, 0), BackgroundTransparency = 1, Text = text, TextColor3 = T.text, Font = Enum.Font.GothamMedium, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd }, f)
+	task.delay(2.6, function() if f and f.Parent then pcall(function() f:Destroy() end) end end)
 end
 
 -- ====================== FEATURE LOGIC ======================
@@ -600,14 +530,7 @@ local function restoreNoclip()
 	table.clear(noclipChanged)
 end
 
-local airPart = new("Part", {
-	Name = "KingOS_AirWalk",
-	Size = Vector3.new(6, 0.6, 6),
-	Anchored = true,
-	CanCollide = false,
-	Transparency = 1,
-}, Workspace)
-
+local airPart = new("Part", { Name = "KingOS_AirWalk", Size = Vector3.new(6, 0.6, 6), Anchored = true, CanCollide = false, Transparency = 1 }, Workspace)
 local function updateAirWalk()
 	local root = getRoot()
 	if S.airWalk and root and not S.fly then
@@ -633,12 +556,7 @@ local function updateFlingSpin()
 	if flingSpinRoot ~= root or not flingSpinBav or not flingSpinBav.Parent then
 		stopFlingSpin()
 		flingSpinRoot = root
-		flingSpinBav = new("BodyAngularVelocity", {
-			Name = "KingOS_FlingSpin",
-			MaxTorque = Vector3.new(math.huge, math.huge, math.huge),
-			AngularVelocity = Vector3.new(0, rate, 0),
-			P = math.huge,
-		}, root)
+		flingSpinBav = new("BodyAngularVelocity", { Name = "KingOS_FlingSpin", MaxTorque = Vector3.new(math.huge, math.huge, math.huge), AngularVelocity = Vector3.new(0, rate, 0), P = math.huge }, root)
 	else
 		flingSpinBav.AngularVelocity = Vector3.new(0, rate, 0)
 	end
@@ -662,43 +580,29 @@ track(RunService.Stepped:Connect(function()
 end))
 
 track(UserInputService.JumpRequest:Connect(function()
-	if S.infJump then
-		local hum = getHum()
-		if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end
-	end
+	if S.infJump then local hum = getHum(); if hum then hum:ChangeState(Enum.HumanoidStateType.Jumping) end end
 end))
 
 local flyUp, flyDown = false, false
 local flyAnchoredRoot
 local function releaseFlyAnchor()
 	if flyAnchoredRoot and flyAnchoredRoot.Parent then
-		pcall(function()
-			flyAnchoredRoot.Anchored = false
-			flyAnchoredRoot.AssemblyLinearVelocity = Vector3.zero
-			flyAnchoredRoot.AssemblyAngularVelocity = Vector3.zero
-		end)
+		pcall(function() flyAnchoredRoot.Anchored = false; flyAnchoredRoot.AssemblyLinearVelocity = Vector3.zero end)
 	end
 	flyAnchoredRoot = nil
 end
-
 local function stopFly()
 	flyUp, flyDown = false, false
 	releaseFlyAnchor()
 	local hum, root = getHum(), getRoot()
 	if hum then hum.PlatformStand = false end
-	if root and root.Parent then
-		root.Anchored = false
-		root.AssemblyLinearVelocity = Vector3.zero
-	end
+	if root and root.Parent then root.Anchored = false; root.AssemblyLinearVelocity = Vector3.zero end
 	if not S.noclip then restoreNoclip() end
 end
-
 local function startFly()
 	local root, hum = getRoot(), getHum()
 	if not root or not hum then return false end
-	hum.PlatformStand = true
-	root.AssemblyLinearVelocity = Vector3.zero
-	root.Anchored = true
+	hum.PlatformStand = true; root.AssemblyLinearVelocity = Vector3.zero; root.Anchored = true
 	flyAnchoredRoot = root
 	return true
 end
@@ -710,9 +614,7 @@ track(RunService.RenderStepped:Connect(function(dt)
 	if S.fly then
 		local root, hum = getRoot(), getHum()
 		if not (root and hum and cam) then return end
-		hum.PlatformStand = true
-		root.Anchored = true
-		flyAnchoredRoot = root
+		hum.PlatformStand = true; root.Anchored = true; flyAnchoredRoot = root
 		local dir = Vector3.zero
 		if hum.MoveDirection.Magnitude > 0 then
 			local rel = cam.CFrame:VectorToObjectSpace(hum.MoveDirection)
@@ -745,10 +647,7 @@ track(RunService.Heartbeat:Connect(function()
 		if S.sit and not hum.Sit then hum.Sit = true end
 	end
 	if S.fullbright then
-		Lighting.Brightness = 2
-		Lighting.Ambient = Color3.fromRGB(190, 190, 190)
-		Lighting.OutdoorAmbient = Color3.fromRGB(190, 190, 190)
-		Lighting.GlobalShadows = false
+		Lighting.Brightness = 2; Lighting.Ambient = Color3.fromRGB(190, 190, 190); Lighting.OutdoorAmbient = Color3.fromRGB(190, 190, 190); Lighting.GlobalShadows = false
 	elseif S.noShadows then
 		Lighting.GlobalShadows = false
 	end
@@ -756,15 +655,14 @@ track(RunService.Heartbeat:Connect(function()
 end))
 
 track(player.Idled:Connect(function()
-	if S.antiAfk then
-		pcall(function()
-			VirtualUser:CaptureController()
-			VirtualUser:ClickButton2(Vector2.new())
-		end)
-	end
+	if S.antiAfk then pcall(function() VirtualUser:CaptureController(); VirtualUser:ClickButton2(Vector2.new()) end) end
 end))
 
--- ====================== MM2 ESP ======================
+-- ====================== MM2 ESP (ROJO / AZUL / VERDE) ======================
+local COLOR_MURDER = Color3.fromRGB(240, 45, 65)   -- Rojo
+local COLOR_SHERIFF = Color3.fromRGB(45, 130, 255) -- Azul
+local COLOR_INNOCENT = Color3.fromRGB(50, 220, 110) -- Verde
+
 local function playerHasRoleTool(plr, role)
 	for _, bag in ipairs({ plr:FindFirstChild("Backpack"), plr.Character }) do
 		if bag then
@@ -813,8 +711,19 @@ local function updateMM2Esp()
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if not show or not char or not hrp or not hum or hum.Health <= 0 then clearEspEntry(plr); continue end
 
-		local col = hasM and Color3.fromRGB(240, 45, 65) or (hasS and Color3.fromRGB(45, 130, 255) or Color3.fromRGB(50, 220, 110))
-		local tagText = hasM and "MURDER" or (hasS and "SHERIFF" or "INNOCENT")
+		local col = COLOR_INNOCENT
+		local tagText = "INNOCENT"
+		if hasM and hasS then
+			col = COLOR_MURDER
+			tagText = "MURDER / SHERIFF"
+		elseif hasM then
+			col = COLOR_MURDER
+			tagText = "MURDER"
+		elseif hasS then
+			col = COLOR_SHERIFF
+			tagText = "SHERIFF"
+		end
+
 		local e = espObjects[plr]
 		if not e or e.char ~= char then
 			clearEspEntry(plr)
@@ -824,10 +733,12 @@ local function updateMM2Esp()
 			e = { char = char, highlight = hl, billboard = bb, label = lbl }
 			espObjects[plr] = e
 		end
+		e.highlight.FillColor = col
 		e.highlight.FillTransparency = streamOn and 1 or 0.45
 		e.highlight.OutlineTransparency = streamOn and 0 or 0.1
 		e.highlight.OutlineColor = streamOn and col or Color3.new(1, 1, 1)
 		e.billboard.Enabled = not streamOn
+		e.label.TextColor3 = col
 		local dist = myRoot and math.floor((myRoot.Position - hrp.Position).Magnitude) or 0
 		e.label.Text = string.format("[%s] %s (%dm)", tagText, plr.DisplayName, dist)
 	end
@@ -862,33 +773,20 @@ local function teleportToGunAndBack(silentMissing)
 	return true
 end
 
--- ====================== MAIN PANEL (Frame, no CanvasGroup) ======================
+-- ====================== MAIN PANEL ======================
 local cam0 = Workspace.CurrentCamera
 local vp = cam0 and cam0.ViewportSize or Vector2.new(800, 600)
 local W = math.clamp(vp.X - 24, 300, 430)
 local H = math.clamp(vp.Y - 40, 280, 460)
 local FULL_SIZE = UDim2.new(0, W, 0, H)
 local MIN_SIZE = UDim2.new(0, W, 0, HEADER_H)
-
 local opened, minimized = false, false
 
-local main = new("Frame", {
-	Size = FULL_SIZE,
-	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = unpackPos(saveData.pos) or UDim2.new(0.5, 0, 0.5, 0),
-	BorderSizePixel = 0,
-	Active = true,
-	Visible = false,
-	ZIndex = 10,
-}, gui)
+local main = new("Frame", { Size = FULL_SIZE, AnchorPoint = Vector2.new(0.5, 0.5), Position = unpackPos(saveData.pos) or UDim2.new(0.5, 0, 0.5, 0), BorderSizePixel = 0, Active = true, Visible = false, ZIndex = 10 }, gui)
 corner(main, 16)
 local uiScale = new("UIScale", { Scale = 1 }, main)
 local mainStroke = stroke(main, 2.5)
-
-bind(function()
-	main.BackgroundColor3 = T.bg
-	if not S.rainbow then mainStroke.Color = T.accent end
-end)
+bind(function() main.BackgroundColor3 = T.bg; if not S.rainbow then mainStroke.Color = T.accent end end)
 
 local topBar = new("Frame", { Size = UDim2.new(1, 0, 0, HEADER_H), BorderSizePixel = 0 }, main)
 bind(function() topBar.BackgroundColor3 = T.bg2 end)
@@ -907,13 +805,7 @@ local function countUsers()
 	end
 	return n
 end
-
-bind(function()
-	titleLbl.TextColor3 = T.text
-	titleLbl.Text = L("headerTitleFmt", countUsers())
-	subLbl.TextColor3 = T.gray
-	subLbl.Text = L("subTitle", VERSION)
-end)
+bind(function() titleLbl.TextColor3 = T.text; titleLbl.Text = L("headerTitleFmt", countUsers()); subLbl.TextColor3 = T.gray; subLbl.Text = L("subTitle", VERSION) end)
 
 local function topButton(text, xOffset)
 	local b = new("TextButton", { Size = UDim2.new(0, 28, 0, 28), Position = UDim2.new(1, xOffset, 0.5, -14), Text = text, Font = Enum.Font.GothamBold, TextSize = 15, AutoButtonColor = false }, topBar)
@@ -946,11 +838,7 @@ end
 
 -- ====================== PAGES & CONTROLS ======================
 local pages, activeTab = {}, "Home"
-local function showPage(name)
-	activeTab = name
-	for n, p in pairs(pages) do p.Visible = (n == name) end
-	refreshAll()
-end
+local function showPage(name) activeTab = name; for n, p in pairs(pages) do p.Visible = (n == name) end; refreshAll() end
 
 local function createPage(name, icon, labelKey)
 	local p = new("ScrollingFrame", { Size = UDim2.new(1, -124, 1, -16), Position = UDim2.new(0, 114, 0, 8), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false }, body)
@@ -990,8 +878,7 @@ local function addToggle(page, textKey, descKey, default, callback)
 
 	local state = (type(saveData.toggles[textKey]) == "boolean") and saveData.toggles[textKey] or default
 	local function render()
-		f.BackgroundColor3 = T.bg2
-		lbl.TextColor3 = T.text; lbl.Text = L(textKey)
+		f.BackgroundColor3 = T.bg2; lbl.TextColor3 = T.text; lbl.Text = L(textKey)
 		if sub then sub.TextColor3 = T.gray; sub.Text = L(descKey) end
 		pill.BackgroundColor3 = state and T.accent or T.bg3
 		knob.Position = state and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
@@ -1021,10 +908,7 @@ local function addSlider(page, textKey, min, max, default, callback)
 	corner(fill, 3)
 	local hit = new("TextButton", { Size = UDim2.new(1, -24, 0, 26), Position = UDim2.new(0, 12, 0, 28), BackgroundTransparency = 1, Text = "" }, f)
 
-	bind(function()
-		f.BackgroundColor3 = T.bg2; lbl.TextColor3 = T.text; lbl.Text = L(textKey)
-		valLbl.TextColor3 = T.accent; bar.BackgroundColor3 = T.bg3; fill.BackgroundColor3 = T.accent
-	end)
+	bind(function() f.BackgroundColor3 = T.bg2; lbl.TextColor3 = T.text; lbl.Text = L(textKey); valLbl.TextColor3 = T.accent; bar.BackgroundColor3 = T.bg3; fill.BackgroundColor3 = T.accent end)
 
 	local dragging = false
 	local function setFromX(x)
@@ -1043,11 +927,7 @@ end
 local function addButton(page, textKey, callback, danger)
 	local b = new("TextButton", { Size = UDim2.new(1, 0, 0, 40), Font = Enum.Font.GothamBold, TextSize = 13, AutoButtonColor = false, LayoutOrder = nextOrder() }, page)
 	corner(b, 10)
-	bind(function()
-		b.BackgroundColor3 = danger and DANGER or T.bg3
-		b.TextColor3 = danger and Color3.new(1, 1, 1) or T.text
-		b.Text = L(textKey)
-	end)
+	bind(function() b.BackgroundColor3 = danger and DANGER or T.bg3; b.TextColor3 = danger and Color3.new(1, 1, 1) or T.text; b.Text = L(textKey) end)
 	b.MouseButton1Click:Connect(callback)
 	return b
 end
@@ -1067,10 +947,7 @@ local wLbl = new("TextLabel", { Size = UDim2.new(1, -20, 0, 36), Position = UDim
 local uLbl = new("TextLabel", { Size = UDim2.new(1, -20, 0, 24), Position = UDim2.new(0, 10, 0, 56), BackgroundTransparency = 1, Text = player.DisplayName .. " (@" .. player.Name .. ")", Font = Enum.Font.Gotham, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, wCard)
 bind(function() wCard.BackgroundColor3 = T.bg2; wLbl.TextColor3 = T.text; wLbl.Text = L("homeWelcome"); uLbl.TextColor3 = T.accent end)
 addSection(homePage, "secNewestGame")
-addButton(homePage, "bladeClashBtn", function()
-	notify(L("bladeClashToast"))
-	pcall(function() TeleportService:Teleport(BLADE_CLASH_PLACE_ID, player) end)
-end)
+addButton(homePage, "bladeClashBtn", function() notify(L("bladeClashToast")); pcall(function() TeleportService:Teleport(BLADE_CLASH_PLACE_ID, player) end) end)
 
 -- Player
 addSection(playerPage, "secMovement")
@@ -1089,24 +966,16 @@ addToggle(playerPage, "antiRagdoll", "antiRagdollDesc", false, function(v) S.ant
 
 addSection(playerPage, "secFlight")
 local flyPad
-addToggle(playerPage, "fly", "flyDesc", false, function(v)
-	S.fly = v
-	if v then if not startFly() then notify(L("flyNoChar")) end else stopFly() end
-	if flyPad then flyPad.Visible = v and not streamOn end
-end)
+addToggle(playerPage, "fly", "flyDesc", false, function(v) S.fly = v; if v then if not startFly() then notify(L("flyNoChar")) end else stopFly() end; if flyPad then flyPad.Visible = v and not streamOn end end)
 addSlider(playerPage, "flySpeed", 10, 200, S.flySpeed, function(v) S.flySpeed = v end)
 
 addSection(playerPage, "secCharacter")
 addToggle(playerPage, "sitToggle", "sitDesc", false, function(v) S.sit = v; local h = getHum(); if h then h.Sit = v end end)
-local invisOn = false
-local invisApi = addToggle(playerPage, "invisibilityBtn", "invisDesc", false, function(v)
+addToggle(playerPage, "invisibilityBtn", "invisDesc", false, function(v)
 	local c = player.Character
 	if not c then notify(L("invisNoChar")); return end
-	invisOn = v
 	for _, p in ipairs(c:GetDescendants()) do
-		if p:IsA("BasePart") or p:IsA("Decal") then
-			pcall(function() p.LocalTransparencyModifier = v and 0.65 or 0 end)
-		end
+		if p:IsA("BasePart") or p:IsA("Decal") then pcall(function() p.LocalTransparencyModifier = v and 0.65 or 0 end) end
 	end
 end)
 addButton(playerPage, "resetChar", function() stopFly(); local h = getHum(); if h then h.Health = 0 end end)
@@ -1132,14 +1001,18 @@ addButton(worldPage, "resetFov", function() S.fov = nil; local c = Workspace.Cur
 
 -- MM2
 addSection(mm2Page, "secRoles")
-local roleLbl = new("TextLabel", { Size = UDim2.new(1, 0, 0, 44), Font = Enum.Font.GothamBold, TextSize = 12, LayoutOrder = nextOrder() }, mm2Page)
-corner(roleLbl, 10)
+local roleCard = new("Frame", { Size = UDim2.new(1, 0, 0, 54), LayoutOrder = nextOrder() }, mm2Page)
+corner(roleCard, 10)
+local murderLbl = new("TextLabel", { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 6), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, roleCard)
+local sheriffLbl = new("TextLabel", { Size = UDim2.new(1, -20, 0, 20), Position = UDim2.new(0, 10, 0, 28), BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 12, TextXAlignment = Enum.TextXAlignment.Left }, roleCard)
 refreshRoleInfoUI = function()
 	local m = findMM2RolePlayer("murder")
 	local s = findMM2RolePlayer("sheriff")
-	roleLbl.BackgroundColor3 = T.bg2
-	roleLbl.TextColor3 = T.text
-	roleLbl.Text = (m and L("murderInfoFmt", m.DisplayName, m.Name) or L("murderInfoNone")) .. "\n" .. (s and L("sheriffInfoFmt", s.DisplayName, s.Name) or L("sheriffInfoNone"))
+	roleCard.BackgroundColor3 = T.bg2
+	murderLbl.Text = m and L("murderInfoFmt", m.DisplayName, m.Name) or L("murderInfoNone")
+	murderLbl.TextColor3 = m and COLOR_MURDER or T.gray
+	sheriffLbl.Text = s and L("sheriffInfoFmt", s.DisplayName, s.Name) or L("sheriffInfoNone")
+	sheriffLbl.TextColor3 = s and COLOR_SHERIFF or T.gray
 end
 bind(refreshRoleInfoUI)
 
@@ -1155,17 +1028,11 @@ for _, name in ipairs(THEME_ORDER) do
 	local b = new("TextButton", { Size = UDim2.new(1, 0, 0, 38), Text = name, Font = Enum.Font.GothamBold, TextSize = 13, AutoButtonColor = false, LayoutOrder = nextOrder() }, themesPage)
 	corner(b, 10)
 	b.MouseButton1Click:Connect(function() applyTheme(name); notify(L("themeToast", name)) end)
-	bind(function()
-		b.BackgroundColor3 = (currentTheme == name) and T.accent or T.bg2
-		b.TextColor3 = (currentTheme == name) and T.onAccent or T.text
-	end)
+	bind(function() b.BackgroundColor3 = (currentTheme == name) and T.accent or T.bg2; b.TextColor3 = (currentTheme == name) and T.onAccent or T.text end)
 end
 addToggle(themesPage, "rainbowBorder", "rainbowDesc", false, function(v) S.rainbow = v end)
 addSlider(themesPage, "uiScale", 70, 130, 100, function(v) uiScale.Scale = v / 100 end)
-
-track(RunService.Heartbeat:Connect(function()
-	if alive and S.rainbow then mainStroke.Color = Color3.fromHSV((os.clock() % 5) / 5, 0.8, 1) end
-end))
+track(RunService.Heartbeat:Connect(function() if alive and S.rainbow then mainStroke.Color = Color3.fromHSV((os.clock() % 5) / 5, 0.8, 1) end end))
 
 -- Settings
 addSection(settingsPage, "secLanguage")
@@ -1174,25 +1041,14 @@ addButton(settingsPage, "langEnBtn", function() setLanguage("en") end)
 addSection(settingsPage, "secGeneral")
 addToggle(settingsPage, "antiAfk", "antiAfkDesc", true, function(v) S.antiAfk = v end)
 local streamApi
-streamApi = addToggle(settingsPage, "streamMode", "streamModeDesc", false, function(v)
-	streamOn = v
-	if applyStreamVisuals then applyStreamVisuals(v) end
-end)
-addToggle(settingsPage, "autoSave", "autoSaveDesc", false, function(v)
-	autoSaveOn = v
-	safeWrite(AUTOSAVE_FLAG_FILE, v and "1" or "0")
-	if v then saveSettings() else safeDelete(SETTINGS_FILE) end
-end)
-addButton(settingsPage, "resetToggles", function()
-	for _, api in ipairs(allToggles) do if api.key ~= "autoSave" then api.set(api.default) end end
-	notify(L("togglesResetToast"))
-end)
+streamApi = addToggle(settingsPage, "streamMode", "streamModeDesc", false, function(v) streamOn = v; if applyStreamVisuals then applyStreamVisuals(v) end end)
+addToggle(settingsPage, "autoSave", "autoSaveDesc", false, function(v) autoSaveOn = v; safeWrite(AUTOSAVE_FLAG_FILE, v and "1" or "0"); if v then saveSettings() else safeDelete(SETTINGS_FILE) end end)
+addButton(settingsPage, "resetToggles", function() for _, api in ipairs(allToggles) do if api.key ~= "autoSave" then api.set(api.default) end end; notify(L("togglesResetToast")) end)
 addButton(settingsPage, "rejoin", function() notify(L("rejoiningToast")); pcall(function() TeleportService:Teleport(game.PlaceId, player) end) end)
 
 local function unload()
 	alive = false
-	stopFly(); stopFlingSpin(); clearAllEsp()
-	restoreNoclip()
+	stopFly(); stopFlingSpin(); clearAllEsp(); restoreNoclip()
 	restoreLight({ "Brightness", "Ambient", "OutdoorAmbient", "GlobalShadows", "FogEnd", "ClockTime" })
 	Workspace.Gravity = origGravity
 	for _, c in ipairs(conns) do pcall(function() c:Disconnect() end) end
@@ -1216,25 +1072,15 @@ padBtn("▲", 0, function(v) flyUp = v end)
 padBtn("▼", 64, function(v) flyDown = v end)
 
 -- Open / Float K
-local function setOpen(v)
-	opened = v
-	main.Visible = v and not streamOn
-end
-
-local floatBtn = new("TextButton", {
-	Size = UDim2.new(0, 54, 0, 54),
-	Position = unpackPos(saveData.btnPos) or UDim2.new(0, 16, 0.35, 0),
-	Text = "K", Font = Enum.Font.GothamBlack, TextSize = 24, AutoButtonColor = false, ZIndex = 25,
-}, gui)
+local function setOpen(v) opened = v; main.Visible = v and not streamOn end
+local floatBtn = new("TextButton", { Size = UDim2.new(0, 54, 0, 54), Position = unpackPos(saveData.btnPos) or UDim2.new(0, 16, 0.35, 0), Text = "K", Font = Enum.Font.GothamBlack, TextSize = 24, AutoButtonColor = false, ZIndex = 25 }, gui)
 corner(floatBtn, 27)
 local floatStroke = stroke(floatBtn, 2.5)
 bind(function() floatBtn.BackgroundColor3 = T.bg; floatBtn.TextColor3 = T.accent; floatStroke.Color = T.accent end)
 
 do
 	local drag, moved, startIn, startPos = false, false, nil, nil
-	floatBtn.InputBegan:Connect(function(input)
-		if isPointer(input) then drag = true; moved = false; startIn = input.Position; startPos = floatBtn.Position end
-	end)
+	floatBtn.InputBegan:Connect(function(input) if isPointer(input) then drag = true; moved = false; startIn = input.Position; startPos = floatBtn.Position end end)
 	track(UserInputService.InputChanged:Connect(function(input)
 		if drag and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
 			local d = input.Position - startIn
@@ -1245,8 +1091,7 @@ do
 	track(UserInputService.InputEnded:Connect(function(input)
 		if drag and isPointer(input) then
 			drag = false
-			if moved then saveData.btnPos = packPos(floatBtn.Position); saveSettings()
-			else setOpen(not opened) end
+			if moved then saveData.btnPos = packPos(floatBtn.Position); saveSettings() else setOpen(not opened) end
 		end
 	end))
 end
@@ -1257,11 +1102,8 @@ bind(function() exitZone.BackgroundColor3 = T.bg; exitZone.TextColor3 = T.text; 
 exitZone.MouseButton1Click:Connect(function() streamApi.set(false) end)
 
 applyStreamVisuals = function(on)
-	exitZone.Visible = on
-	floatBtn.Visible = not on
-	toastHolder.Visible = not on
-	main.Visible = (not on) and opened
-	flyPad.Visible = (not on) and S.fly
+	exitZone.Visible = on; floatBtn.Visible = not on; toastHolder.Visible = not on
+	main.Visible = (not on) and opened; flyPad.Visible = (not on) and S.fly
 end
 
 minBtn.MouseButton1Click:Connect(function()
@@ -1291,7 +1133,6 @@ do
 	end))
 end
 
--- Auto Collect loop with clean exit
 task.spawn(function()
 	while alive and gui.Parent do
 		refreshRoleInfoUI()
@@ -1310,4 +1151,4 @@ showPage("Home")
 setOpen(true)
 applyStreamVisuals(streamOn)
 notify(L("loadedToast", VERSION))
-print("✅ KingOS " .. VERSION .. " fixed loaded")
+print("✅ KingOS " .. VERSION .. " fixed loaded (Murder=Red, Sheriff=Blue, Innocent=Green)")
