@@ -177,6 +177,7 @@ local I18N = {
 		antiAfkDesc = "Evita la expulsión por inactividad",
 		streamMode = "Stream Mode",
 		streamModeDesc = "Oculta el menú y desactiva todo menos Speed Boost y ESP",
+		streamOffBtn = "Desactivar stream mode",
 		resetToggles = "Reiniciar Todos los Toggles",
 		togglesResetToast = "Todos los toggles reiniciados",
 		rejoin = "Reentrar al Servidor",
@@ -314,6 +315,7 @@ local I18N = {
 		antiAfkDesc = "Prevents the idle kick",
 		streamMode = "Stream Mode",
 		streamModeDesc = "Hides the menu and disables everything except Speed Boost and ESP",
+		streamOffBtn = "Turn off stream mode",
 		resetToggles = "Reset All Toggles",
 		togglesResetToast = "All toggles reset",
 		rejoin = "Rejoin Server",
@@ -2422,23 +2424,28 @@ end
 
 -- ====================== STREAM VISUALS + HIDDEN EXIT ZONE ======================
 -- Invisible tap zone in the bottom-right corner (3 taps to leave stream mode)
+-- Mini button shown only while Stream Mode is on: tap it to bring the script back
 local exitZone = new("TextButton", {
-	Size = UDim2.new(0, 48, 0, 48),
-	Position = UDim2.new(1, -48, 1, -48),
-	BackgroundTransparency = 1,
-	Text = "",
+	Size = UDim2.new(0, 130, 0, 26),
+	Position = UDim2.new(1, -140, 1, -36),
+	BackgroundTransparency = 0.35,
+	Text = L("streamOffBtn"),
+	Font = Enum.Font.GothamBold,
+	TextSize = 11,
+	AutoButtonColor = false,
 	Visible = false,
 	ZIndex = 30,
 }, gui)
-local exitTaps, exitLast = 0, 0
+corner(exitZone, 8)
+local exitStroke = stroke(exitZone, 1.5)
+bind(function()
+	exitZone.BackgroundColor3 = T.bg
+	exitZone.TextColor3 = T.text
+	exitZone.Text = L("streamOffBtn")
+	exitStroke.Color = T.accent
+end)
 exitZone.MouseButton1Click:Connect(function()
-	if os.clock() - exitLast > 1.5 then exitTaps = 0 end
-	exitLast = os.clock()
-	exitTaps += 1
-	if exitTaps >= 3 then
-		exitTaps = 0
-		streamApi.set(false)
-	end
+	streamApi.set(false)
 end)
 
 applyStreamVisuals = function(on)
