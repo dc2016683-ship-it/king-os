@@ -2,7 +2,7 @@
 	KingOS Universal vPro3 | For Delta
 	OWN GAME BY KING OS
 
-	Tabs: Player, World, MM2, Themes, Settings
+	Tabs: Home, Player, World, MM2, Themes, Settings
 	Hide/show the panel: RightShift or the round "K" button
 
 	Velocity Bypass applied:
@@ -13,6 +13,12 @@
 	Auto-Save (always on):
 	- Toggles, sliders, menu position and K button position are saved
 	  to KingOS_settings.json and restored on next execution
+
+	Stream Mode (Settings):
+	- Hides the menu, K button and toasts, turns off every toggle except
+	  Speed Boost / ESP / Anti-AFK, removes the KingOS marker from your player
+	- ESP becomes a thin outline only
+	- Exit: RightShift (PC) or tap the invisible bottom-right corner 3 times
 ]]
 
 local env = (getgenv and getgenv()) or _G
@@ -42,6 +48,7 @@ end
 local VERSION = "vPro3"
 local HEADER_H = 46
 local FOOTER_H = 26
+local BLADE_CLASH_PLACE_ID = 100883636086791
 
 -- ====================== LOCALIZATION ======================
 local LANG_FILE = "KingOS_lang.txt"
@@ -61,11 +68,18 @@ local I18N = {
 		subTitle = "Universal Pro  •  %s  •  By KING OS",
 		statsFmt = "FPS %d  •  Ping %d ms",
 		toggleHint = "Toca K para ocultar/mostrar",
+		tabHome = "Home",
 		tabPlayer = "Player",
 		tabWorld = "World",
 		tabMM2 = "MM2",
 		tabThemes = "Themes",
 		tabSettings = "Settings",
+
+		secWelcome = "Bienvenido",
+		homeWelcome = "Welcome to King Os Script MM2 and Universal",
+		secNewestGame = "Newest game",
+		bladeClashBtn = "Blade Clash Deluxe",
+		bladeClashToast = "Teletransportando a Blade Clash DeLuX...",
 
 		secMovement = "Movimiento",
 		speedBoost = "Speed Boost",
@@ -161,6 +175,8 @@ local I18N = {
 		secGeneral = "General",
 		antiAfk = "Anti-AFK",
 		antiAfkDesc = "Evita la expulsión por inactividad",
+		streamMode = "Stream Mode",
+		streamModeDesc = "Oculta el menú y desactiva todo menos Speed Boost y ESP",
 		resetToggles = "Reiniciar Todos los Toggles",
 		togglesResetToast = "Todos los toggles reiniciados",
 		rejoin = "Reentrar al Servidor",
@@ -175,7 +191,7 @@ local I18N = {
 		secAbout = "Acerca de y Versiones",
 		aboutBody = "KingOS Universal Pro\nOWN GAME BY KING OS\n\nToca el botón K para ocultar o abrir el panel. Puedes arrastrar el encabezado y el botón K.",
 		secVersionNotes = "Qué se Añade en las Versiones",
-		versionNotesText = "• v2.20: Base inicial de KingOS con fling multi-dirección y módulos principales.\n• v2.22.2: Desplazamiento más fluido y mejoras de estabilidad en Fly.\n• PRO 2 (2.23): FLING spin con velocidad extrema y nuevas opciones en Player, World y MM2.\n• PRO (2.33): Detección de Murder/Sheriff, botón Abrir lista de fling y botón Invisibilidad.\n• DeLuX Pro (2.32): Fix del descenso en Fly, Gravedad Baja (15), Reiniciar Cámara, Copiar Murder/Sheriff, Edit de Vel y contador de usuarios.\n• vPro3: Auto Collect Gun automático con auto-desactivado al recoger la pistola.\n• Velocity Bypass: Speed/Vel fuerzan WalkSpeed=16 y solo usan AssemblyLinearVelocity.\n• Auto-Save: toggles, sliders y posiciones del menú y del botón K se guardan siempre.",
+		versionNotesText = "• v2.20: Base inicial de KingOS con fling multi-dirección y módulos principales.\n• v2.22.2: Desplazamiento más fluido y mejoras de estabilidad en Fly.\n• PRO 2 (2.23): FLING spin con velocidad extrema y nuevas opciones en Player, World y MM2.\n• PRO (2.33): Detección de Murder/Sheriff, botón Abrir lista de fling y botón Invisibilidad.\n• DeLuX Pro (2.32): Fix del descenso en Fly, Gravedad Baja (15), Reiniciar Cámara, Copiar Murder/Sheriff, Edit de Vel y contador de usuarios.\n• vPro3: Auto Collect Gun automático con auto-desactivado al recoger la pistola.\n• Velocity Bypass: Speed/Vel fuerzan WalkSpeed=16 y solo usan AssemblyLinearVelocity.\n• Auto-Save: toggles, sliders y posiciones del menú y del botón K se guardan siempre.\n• Home: pestaña de bienvenida con tu avatar y botón de Blade Clash Deluxe.\n• Stream Mode: oculta todo y deja solo Speed Boost y ESP con línea fina.",
 
 		hiddenToast = "Oculto. Toca el botón K para abrir",
 		loadStarting = "Iniciando...",
@@ -189,11 +205,18 @@ local I18N = {
 		subTitle = "Universal Pro  •  %s  •  By KING OS",
 		statsFmt = "FPS %d  •  Ping %d ms",
 		toggleHint = "Tap K to hide/show",
+		tabHome = "Home",
 		tabPlayer = "Player",
 		tabWorld = "World",
 		tabMM2 = "MM2",
 		tabThemes = "Themes",
 		tabSettings = "Settings",
+
+		secWelcome = "Welcome",
+		homeWelcome = "Welcome to King Os Script MM2 and Universal",
+		secNewestGame = "Newest game",
+		bladeClashBtn = "Blade Clash Deluxe",
+		bladeClashToast = "Teleporting to Blade Clash DeLuX...",
 
 		secMovement = "Movement",
 		speedBoost = "Speed Boost",
@@ -289,6 +312,8 @@ local I18N = {
 		secGeneral = "General",
 		antiAfk = "Anti-AFK",
 		antiAfkDesc = "Prevents the idle kick",
+		streamMode = "Stream Mode",
+		streamModeDesc = "Hides the menu and disables everything except Speed Boost and ESP",
 		resetToggles = "Reset All Toggles",
 		togglesResetToast = "All toggles reset",
 		rejoin = "Rejoin Server",
@@ -303,7 +328,7 @@ local I18N = {
 		secAbout = "About & Versions",
 		aboutBody = "KingOS Universal Pro\nOWN GAME BY KING OS\n\nTap the K button to hide or open the panel. You can drag the header and the K button.",
 		secVersionNotes = "What's Added in Versions",
-		versionNotesText = "• v2.20: Initial KingOS base with multi-angle fling and core modules.\n• v2.22.2: Smoother movement and steadier Fly.\n• PRO 2 (2.23): FLING spin with extreme spin velocity and added Player, World and MM2 options.\n• PRO (2.33): Murder/Sheriff detection, Open Fling List button, and Invisibility button.\n• DeLuX Pro (2.32): Fly drop fix, Low Gravity (15), Reset Camera, Copy Murder/Sheriff, Vel Edit, and user count.\n• vPro3: Automatic Gun Collect with auto-disable once picked up.\n• Velocity Bypass: Speed/Vel force WalkSpeed=16 and only use AssemblyLinearVelocity.\n• Auto-Save: toggles, sliders, menu and K button positions are always saved.",
+		versionNotesText = "• v2.20: Initial KingOS base with multi-angle fling and core modules.\n• v2.22.2: Smoother movement and steadier Fly.\n• PRO 2 (2.23): FLING spin with extreme spin velocity and added Player, World and MM2 options.\n• PRO (2.33): Murder/Sheriff detection, Open Fling List button, and Invisibility button.\n• DeLuX Pro (2.32): Fly drop fix, Low Gravity (15), Reset Camera, Copy Murder/Sheriff, Vel Edit, and user count.\n• vPro3: Automatic Gun Collect with auto-disable once picked up.\n• Velocity Bypass: Speed/Vel force WalkSpeed=16 and only use AssemblyLinearVelocity.\n• Auto-Save: toggles, sliders, menu and K button positions are always saved.\n• Home: welcome tab with your avatar and the Blade Clash Deluxe button.\n• Stream Mode: hides everything, keeps only Speed Boost and a thin-line ESP.",
 
 		hiddenToast = "Hidden. Tap the K button to open",
 		loadStarting = "Starting...",
@@ -439,6 +464,7 @@ local function applyTheme(name)
 end
 
 local refreshRoleInfoUI = function() end
+local notify
 local function setLanguage(langCode)
 	if langCode ~= "es" and langCode ~= "en" then return end
 	currentLang = langCode
@@ -594,6 +620,18 @@ local S = {
 	autoCollectGun = false,
 }
 
+-- Stream mode state
+local streamOn = false
+local applyStreamVisuals
+local STREAM_KEEP = {
+	speedBoost = true,
+	espMurder = true,
+	espSheriff = true,
+	espInnocent = true,
+	antiAfk = true,
+	streamMode = true,
+}
+
 local function getHum()
 	local c = player.Character
 	return c and c:FindFirstChildOfClass("Humanoid")
@@ -651,7 +689,8 @@ new("UIListLayout", {
 	SortOrder = Enum.SortOrder.LayoutOrder,
 }, toastHolder)
 
-function notify(text)
+notify = function(text)
+	if streamOn then return end
 	local f = new("CanvasGroup", {
 		Size = UDim2.new(1, 0, 0, 40),
 		BackgroundColor3 = T.bg2,
@@ -1064,6 +1103,19 @@ local function updateMM2Esp()
 			espObjects[plr] = entry
 		end
 
+		-- Stream mode: only a thin outline in the role color, no fill, no name tag
+		if streamOn then
+			entry.highlight.FillTransparency = 1
+			entry.highlight.OutlineTransparency = 0
+			entry.highlight.OutlineColor = col
+			entry.billboard.Enabled = false
+		else
+			entry.highlight.FillTransparency = 0.45
+			entry.highlight.OutlineTransparency = 0.1
+			entry.highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+			entry.billboard.Enabled = true
+		end
+
 		entry.highlight.FillColor = col
 		entry.label.TextColor3 = col
 		local dist = myRoot and math.floor((myRoot.Position - hrp.Position).Magnitude) or 0
@@ -1214,12 +1266,15 @@ bind(function()
 end)
 
 local function syncScriptUserCounter()
-	pcall(function()
-		if pingRemote and pingRemote:IsA("RemoteEvent") then
-			pingRemote:FireServer(player.UserId)
-			pingRemote:FireAllClients(player.UserId)
-		end
-	end)
+	-- In stream mode we stay silent: no pings are sent
+	if not streamOn then
+		pcall(function()
+			if pingRemote and pingRemote:IsA("RemoteEvent") then
+				pingRemote:FireServer(player.UserId)
+				pingRemote:FireAllClients(player.UserId)
+			end
+		end)
+	end
 	pcall(function()
 		titleLbl.Text = L("headerTitleFmt", getScriptUsersCount())
 	end)
@@ -1334,7 +1389,7 @@ end
 
 -- ====================== PAGES & TABS ======================
 local pages = {}
-local activeTab = "Player"
+local activeTab = "Home"
 
 local function showPage(name)
 	activeTab = name
@@ -1502,7 +1557,8 @@ local function addToggle(page, textKey, descKey, default, callback)
 		render(false)
 	end)
 
-	local api = { default = default }
+	local api = { default = default, key = textKey }
+	function api.get() return state end
 	function api.set(v)
 		state = v
 		render(true)
@@ -1654,11 +1710,78 @@ local function addButton(page, textKey, callback, danger)
 end
 
 -- ====================== PAGES ======================
+local homePage = createPage("Home", "🏠", "tabHome")
 local playerPage = createPage("Player", "👤", "tabPlayer")
 local worldPage = createPage("World", "🌍", "tabWorld")
 local mm2Page = createPage("MM2", "🔪", "tabMM2")
 local themesPage = createPage("Themes", "🎨", "tabThemes")
 local settingsPage = createPage("Settings", "⚙", "tabSettings")
+
+-- ---- Home ----
+addSection(homePage, "secWelcome")
+local welcomeCard = row(homePage, 140)
+local welcomeLbl = new("TextLabel", {
+	Size = UDim2.new(1, -24, 0, 40),
+	Position = UDim2.new(0, 12, 0, 8),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	TextSize = 15,
+	TextWrapped = true,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = L("homeWelcome"),
+}, welcomeCard)
+local avatarImg = new("ImageLabel", {
+	Size = UDim2.new(0, 64, 0, 64),
+	Position = UDim2.new(0, 12, 0, 64),
+	BorderSizePixel = 0,
+}, welcomeCard)
+corner(avatarImg, 32)
+local nameLbl = new("TextLabel", {
+	Size = UDim2.new(1, -96, 0, 24),
+	Position = UDim2.new(0, 88, 0, 74),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.GothamBold,
+	TextSize = 16,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	TextTruncate = Enum.TextTruncate.AtEnd,
+	Text = player.DisplayName,
+}, welcomeCard)
+local userLbl = new("TextLabel", {
+	Size = UDim2.new(1, -96, 0, 18),
+	Position = UDim2.new(0, 88, 0, 98),
+	BackgroundTransparency = 1,
+	Font = Enum.Font.Gotham,
+	TextSize = 12,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	Text = "@" .. player.Name,
+}, welcomeCard)
+bind(function()
+	welcomeLbl.TextColor3 = T.text
+	welcomeLbl.Text = L("homeWelcome")
+	nameLbl.TextColor3 = T.accent
+	userLbl.TextColor3 = T.gray
+	avatarImg.BackgroundColor3 = T.bg3
+end)
+task.spawn(function()
+	local ok, img = pcall(function()
+		return Players:GetUserThumbnailAsync(
+			player.UserId,
+			Enum.ThumbnailType.HeadShot,
+			Enum.ThumbnailSize.Size150x150
+		)
+	end)
+	if ok and img then
+		avatarImg.Image = img
+	end
+end)
+
+addSection(homePage, "secNewestGame")
+addButton(homePage, "bladeClashBtn", function()
+	notify(L("bladeClashToast"))
+	pcall(function()
+		TeleportService:Teleport(BLADE_CLASH_PLACE_ID, player)
+	end)
+end)
 
 -- ---- Player ----
 addSection(playerPage, "secMovement")
@@ -1736,7 +1859,7 @@ addToggle(playerPage, "fly", "flyDesc", false, function(v)
 			updateFlingSpin()
 		end
 	end
-	if flyPad then flyPad.Visible = v end
+	if flyPad then flyPad.Visible = v and not streamOn end
 end)
 addSlider(playerPage, "flySpeed", 10, 200, S.flySpeed, function(v) S.flySpeed = v end)
 
@@ -2073,6 +2196,44 @@ end)
 
 addSection(settingsPage, "secGeneral")
 addToggle(settingsPage, "antiAfk", "antiAfkDesc", true, function(v) S.antiAfk = v end)
+
+-- Stream Mode
+local streamRestore = {}
+local streamApi
+streamApi = addToggle(settingsPage, "streamMode", "streamModeDesc", false, function(v)
+	streamOn = v
+	if v then
+		table.clear(streamRestore)
+		for _, api in ipairs(allToggles) do
+			if not STREAM_KEEP[api.key] and api.get() then
+				table.insert(streamRestore, api)
+				api.set(false)
+			end
+		end
+		Workspace.Gravity = origGravity
+		S.fov = nil
+		pcall(function()
+			player:SetAttribute("KingOS_Active", nil)
+			local m = player:FindFirstChild("KingOS_Marker")
+			if m then m:Destroy() end
+			CollectionService:RemoveTag(player, "KingOS_User")
+		end)
+	else
+		pcall(function()
+			player:SetAttribute("KingOS_Active", true)
+			if not player:FindFirstChild("KingOS_Marker") then
+				new("BoolValue", { Name = "KingOS_Marker", Value = true }, player)
+			end
+			CollectionService:AddTag(player, "KingOS_User")
+		end)
+		for _, api in ipairs(streamRestore) do
+			api.set(true)
+		end
+		table.clear(streamRestore)
+	end
+	if applyStreamVisuals then applyStreamVisuals(v) end
+end)
+
 addButton(settingsPage, "resetToggles", function()
 	for _, api in ipairs(allToggles) do
 		api.set(api.default)
@@ -2123,7 +2284,7 @@ bind(function()
 end)
 
 addSection(settingsPage, "secVersionNotes")
-local notesRow = row(settingsPage, 260)
+local notesRow = row(settingsPage, 300)
 local notesLbl = new("TextLabel", {
 	Size = UDim2.new(1, -24, 1, -16),
 	Position = UDim2.new(0, 12, 0, 8),
@@ -2259,6 +2420,40 @@ do
 	end)
 end
 
+-- ====================== STREAM VISUALS + HIDDEN EXIT ZONE ======================
+-- Invisible tap zone in the bottom-right corner (3 taps to leave stream mode)
+local exitZone = new("TextButton", {
+	Size = UDim2.new(0, 48, 0, 48),
+	Position = UDim2.new(1, -48, 1, -48),
+	BackgroundTransparency = 1,
+	Text = "",
+	Visible = false,
+	ZIndex = 30,
+}, gui)
+local exitTaps, exitLast = 0, 0
+exitZone.MouseButton1Click:Connect(function()
+	if os.clock() - exitLast > 1.5 then exitTaps = 0 end
+	exitLast = os.clock()
+	exitTaps += 1
+	if exitTaps >= 3 then
+		exitTaps = 0
+		streamApi.set(false)
+	end
+end)
+
+applyStreamVisuals = function(on)
+	exitZone.Visible = on
+	floatBtn.Visible = not on
+	toastHolder.Visible = not on
+	if on then
+		main.Visible = false
+		flyPad.Visible = false
+	else
+		main.Visible = opened
+		flyPad.Visible = S.fly
+	end
+end
+
 -- ====================== HEADER BEHAVIOR ======================
 minBtn.MouseButton1Click:Connect(function()
 	minimized = not minimized
@@ -2278,7 +2473,11 @@ end)
 track(UserInputService.InputBegan:Connect(function(input, processed)
 	if processed then return end
 	if input.KeyCode == Enum.KeyCode.RightShift then
-		setOpen(not opened)
+		if streamOn then
+			streamApi.set(false)
+		else
+			setOpen(not opened)
+		end
 	end
 end))
 
@@ -2316,6 +2515,7 @@ unload = function()
 		if m then m:Destroy() end
 		CollectionService:RemoveTag(player, "KingOS_User")
 	end)
+	streamOn = false
 	stopFlingSpin()
 	S.fly = false
 	stopFly()
@@ -2359,7 +2559,7 @@ end
 env.KingOS_Unload = unload
 
 -- ====================== LOADING INTRO ======================
-showPage("Player")
+showPage("Home")
 
 local card = new("CanvasGroup", {
 	Size = UDim2.new(0, 280, 0, 124),
@@ -2433,6 +2633,9 @@ task.spawn(function()
 	floatBtn.Visible = true
 	setOpen(true)
 	notify(L("loadedToast", VERSION))
+
+	-- If Stream Mode was restored from saved settings, hide everything again
+	if streamOn then applyStreamVisuals(true) end
 end)
 
-print("✅ KingOS Universal Pro " .. VERSION .. " + Velocity Bypass + Auto-Save loaded")
+print("✅ KingOS Universal Pro " .. VERSION .. " + Velocity Bypass + Auto-Save + Home + Stream Mode loaded")
