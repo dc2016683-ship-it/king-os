@@ -1737,6 +1737,55 @@ local mm2Page = createPage("MM2", "🔪", "tabMM2")
 local themesPage = createPage("Themes", "🎨", "tabThemes")
 local settingsPage = createPage("Settings", "⚙", "tabSettings")
 
+-- ---- External scripts (tracked so Stream Mode can shut them down) ----
+local externalObjs = {}
+local CoreGui = game:GetService("CoreGui")
+
+local function snapshotGuis()
+	local set = {}
+	for _, r in ipairs({ playerGui, CoreGui }) do
+		pcall(function()
+			for _, c in ipairs(r:GetChildren()) do
+				set[c] = true
+			end
+		end)
+	end
+	return set
+end
+
+local function loadExternal(url)
+	if streamOn then return false end -- blocked while streaming
+	local before = snapshotGuis()
+	task.spawn(function()
+		pcall(function()
+			loadstring(game:HttpGet(url))()
+		end)
+		task.wait(2)
+		for _, r in ipairs({ playerGui, CoreGui }) do
+			pcall(function()
+				for _, c in ipairs(r:GetChildren()) do
+					if not before[c] and c ~= gui and c:IsA("LayerCollector") then
+						table.insert(externalObjs, c)
+					end
+				end
+			end)
+		end
+		-- if Stream Mode was turned on while it was loading, remove it right away
+		if streamOn then
+			for _, o in ipairs(externalObjs) do pcall(function() o:Destroy() end) end
+			table.clear(externalObjs)
+		end
+	end)
+	return true
+end
+
+local function killExternal()
+	for _, o in ipairs(externalObjs) do
+		pcall(function() o:Destroy() end)
+	end
+	table.clear(externalObjs)
+end
+
 -- ---- Home ----
 addSection(homePage, "secWelcome")
 local welcomeCard = row(homePage, 140)
@@ -2137,12 +2186,9 @@ addToggle(mm2Page, "espInnocent", "espInnocentDesc", false, function(v)
 	updateMM2Esp()
 end)
 addButton(mm2Page, "openFlingList", function()
+	if streamOn then return end
 	notify(L("openFlingListToast"))
-	task.spawn(function()
-		pcall(function()
-			loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-Omar0x0x0-Fling-Menu-150965"))()
-		end)
-	end)
+	loadExternal("https://scriptblox.com/raw/Universal-Script-Omar0x0x0-Fling-Menu-150965")
 end)
 autoGunToggleApi = addToggle(mm2Page, "autoCollectGun", "autoCollectGunDesc", false, function(v)
 	S.autoCollectGun = v
@@ -2322,6 +2368,7 @@ streamApi = addToggle(settingsPage, "streamMode", "streamModeDesc", false, funct
 		end
 		Workspace.Gravity = origGravity
 		S.fov = nil
+		killExternal()
 		pcall(function()
 			player:SetAttribute("KingOS_Active", nil)
 			local m = player:FindFirstChild("KingOS_Marker")
