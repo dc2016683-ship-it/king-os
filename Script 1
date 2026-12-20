@@ -1959,6 +1959,14 @@ local function stopInvis()
 		pcall(function() invisSeat:Destroy() end)
 		invisSeat = nil
 	end
+	-- remove any leftover seat (and its weld) so nothing of it stays in the game
+	pcall(function()
+		for _, o in ipairs(Workspace:GetChildren()) do
+			if o.Name == "KingOS_InvisSeat" then
+				o:Destroy()
+			end
+		end
+	end)
 	setLocalGhost(0)
 end
 
@@ -1991,6 +1999,12 @@ local function startInvis()
 		weld.Parent = seat
 		invisSeat = seat
 		task.wait()
+		if not invisOn then
+			-- stopped (stream mode / unload) while setting up: clean up right away
+			pcall(function() seat:Destroy() end)
+			invisSeat = nil
+			return
+		end
 		seat.CFrame = savedCF
 	end)
 	return true
@@ -2362,7 +2376,10 @@ streamApi = addToggle(settingsPage, "streamMode", "streamModeDesc", false, funct
 		table.clear(streamRestore)
 		for _, api in ipairs(allToggles) do
 			if not STREAM_KEEP[api.key] and api.get() then
-				table.insert(streamRestore, api)
+				-- Invisibility is destroyed in stream mode and NOT restored afterwards
+				if api.key ~= "invisibilityBtn" then
+					table.insert(streamRestore, api)
+				end
 				api.set(false)
 			end
 		end
