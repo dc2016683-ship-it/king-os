@@ -10,9 +10,10 @@
 	- Actual movement is done only through AssemblyLinearVelocity
 	- Game only ever sees normal walk speed
 
-	Auto-Save (always on):
-	- Toggles, sliders, menu position and K button position are saved
-	  to KingOS_settings.json and restored on next execution
+	Auto-Save (OFF by default, turn it on in Settings):
+	- When ON, toggles, sliders, menu position and K button position are
+	  saved to KingOS_settings.json and restored on next execution
+	- When OFF, nothing is saved or restored
 
 	Stream Mode (Settings):
 	- Hides the menu, K button and toasts, turns off every toggle except
@@ -178,6 +179,8 @@ local I18N = {
 		streamMode = "Stream Mode",
 		streamModeDesc = "Oculta el menú y desactiva todo menos Speed Boost y ESP",
 		streamOffBtn = "Desactivar stream mode",
+		autoSave = "Auto-Save",
+		autoSaveDesc = "Guarda toggles, sliders y posiciones (apagado por defecto)",
 		resetToggles = "Reiniciar Todos los Toggles",
 		togglesResetToast = "Todos los toggles reiniciados",
 		rejoin = "Reentrar al Servidor",
@@ -316,6 +319,8 @@ local I18N = {
 		streamMode = "Stream Mode",
 		streamModeDesc = "Hides the menu and disables everything except Speed Boost and ESP",
 		streamOffBtn = "Turn off stream mode",
+		autoSave = "Auto-Save",
+		autoSaveDesc = "Saves toggles, sliders and positions (off by default)",
 		resetToggles = "Reset All Toggles",
 		togglesResetToast = "All toggles reset",
 		rejoin = "Rejoin Server",
@@ -409,9 +414,16 @@ local T = THEMES[currentTheme]
 -- ====================== AUTO-SAVE (always on) ======================
 local HttpService = game:GetService("HttpService")
 local SETTINGS_FILE = "KingOS_settings.json"
+local AUTOSAVE_FLAG_FILE = "KingOS_autosave.txt"
+local autoSaveOn = false -- OFF by default, turn it on in Settings
+pcall(function()
+	if isfile and readfile and isfile(AUTOSAVE_FLAG_FILE) then
+		autoSaveOn = (readfile(AUTOSAVE_FLAG_FILE) == "1")
+	end
+end)
 local saveData = { toggles = {}, sliders = {}, pos = nil, btnPos = nil }
 pcall(function()
-	if isfile and readfile and isfile(SETTINGS_FILE) then
+	if autoSaveOn and isfile and readfile and isfile(SETTINGS_FILE) then
 		local d = HttpService:JSONDecode(readfile(SETTINGS_FILE))
 		if type(d) == "table" then
 			saveData.toggles = type(d.toggles) == "table" and d.toggles or {}
@@ -423,6 +435,7 @@ pcall(function()
 end)
 local saveQueued = false
 local function saveSettings()
+	if not autoSaveOn then return end
 	if saveQueued then return end
 	saveQueued = true
 	task.delay(0.5, function()
@@ -631,6 +644,7 @@ local STREAM_KEEP = {
 	espSheriff = true,
 	espInnocent = true,
 	antiAfk = true,
+	autoSave = true,
 	streamMode = true,
 }
 
@@ -2199,6 +2213,25 @@ end)
 addSection(settingsPage, "secGeneral")
 addToggle(settingsPage, "antiAfk", "antiAfkDesc", true, function(v) S.antiAfk = v end)
 
+-- Auto-Save: OFF by default. When ON, settings are written to KingOS_settings.json
+addToggle(settingsPage, "autoSave", "autoSaveDesc", false, function(v)
+	autoSaveOn = v
+	pcall(function()
+		if writefile then
+			writefile(AUTOSAVE_FLAG_FILE, v and "1" or "0")
+		end
+	end)
+	if v then
+		saveSettings() -- save the current state right away
+	else
+		pcall(function()
+			if delfile and isfile and isfile(SETTINGS_FILE) then
+				delfile(SETTINGS_FILE)
+			end
+		end)
+	end
+end)
+
 -- Stream Mode
 local streamRestore = {}
 local streamApi
@@ -2238,7 +2271,9 @@ end)
 
 addButton(settingsPage, "resetToggles", function()
 	for _, api in ipairs(allToggles) do
-		api.set(api.default)
+		if api.key ~= "autoSave" then
+			api.set(api.default)
+		end
 	end
 	notify(L("togglesResetToast"))
 end)
