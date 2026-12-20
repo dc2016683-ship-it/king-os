@@ -181,6 +181,8 @@ local I18N = {
 		streamOffBtn = "Desactivar stream mode",
 		autoSave = "Auto-Save",
 		autoSaveDesc = "Guarda toggles, sliders y posiciones (apagado por defecto)",
+		invisDesc = "Los demás no te ven (tú te ves transparente)",
+		invisNoChar = "Invisibilidad: no se encontró personaje",
 		resetToggles = "Reiniciar Todos los Toggles",
 		togglesResetToast = "Todos los toggles reiniciados",
 		rejoin = "Reentrar al Servidor",
@@ -321,6 +323,8 @@ local I18N = {
 		streamOffBtn = "Turn off stream mode",
 		autoSave = "Auto-Save",
 		autoSaveDesc = "Saves toggles, sliders and positions (off by default)",
+		invisDesc = "Others can't see you (you see yourself see-through)",
+		invisNoChar = "Invisibility: no character found",
 		resetToggles = "Reset All Toggles",
 		togglesResetToast = "All toggles reset",
 		rejoin = "Rejoin Server",
@@ -1885,13 +1889,84 @@ addToggle(playerPage, "sitToggle", "sitDesc", false, function(v)
 	local hum = getHum()
 	if hum then hum.Sit = v end
 end)
-addButton(playerPage, "invisibilityBtn", function()
-	notify(L("invisibilityToast"))
+-- Built-in Invisibility (seat trick + local see-through so you still see yourself)
+local invisOn = false
+local invisSeat = nil
+local invisApi
+
+local function setLocalGhost(a)
+	local c = player.Character
+	if not c then return end
+	for _, v in ipairs(c:GetDescendants()) do
+		if v:IsA("BasePart") or v:IsA("Decal") then
+			pcall(function() v.LocalTransparencyModifier = a end)
+		end
+	end
+end
+
+local function stopInvis()
+	invisOn = false
+	if invisSeat then
+		pcall(function() invisSeat:Destroy() end)
+		invisSeat = nil
+	end
+	setLocalGhost(0)
+end
+
+local function startInvis()
+	local char = player.Character
+	local root = getRoot()
+	local torso = char and (char:FindFirstChild("Torso") or char:FindFirstChild("UpperTorso"))
+	if not (char and root and torso) then
+		return false
+	end
+	invisOn = true
 	task.spawn(function()
-		pcall(function()
-			loadstring(game:HttpGet("https://scriptblox.com/raw/Universal-Script-Awesome-Invisible-man-21074"))()
-		end)
+		local savedCF = root.CFrame
+		root.CFrame = CFrame.new(-25.95, 84, 3537.55)
+		task.wait(0.15)
+		if not invisOn then
+			root.CFrame = savedCF
+			return
+		end
+		local seat = Instance.new("Seat")
+		seat.Name = "KingOS_InvisSeat"
+		seat.Anchored = false
+		seat.CanCollide = false
+		seat.Transparency = 1
+		seat.Position = Vector3.new(-25.95, 84, 3537.55)
+		seat.Parent = Workspace
+		local weld = Instance.new("Weld")
+		weld.Part0 = seat
+		weld.Part1 = torso
+		weld.Parent = seat
+		invisSeat = seat
+		task.wait()
+		seat.CFrame = savedCF
 	end)
+	return true
+end
+
+track(RunService.RenderStepped:Connect(function()
+	if invisOn then setLocalGhost(0.5) end
+end))
+
+track(player.CharacterAdded:Connect(function()
+	if invisOn then
+		stopInvis()
+		if invisApi then invisApi.sync(false) end
+	end
+end))
+
+invisApi = addToggle(playerPage, "invisibilityBtn", "invisDesc", false, function(v)
+	if v then
+		if not startInvis() then
+			notify(L("invisNoChar"))
+			if invisApi then invisApi.sync(false) end
+		end
+	else
+		stopInvis()
+	end
 end)
 addButton(playerPage, "resetChar", function()
 	stopFly()
@@ -2558,6 +2633,7 @@ unload = function()
 		CollectionService:RemoveTag(player, "KingOS_User")
 	end)
 	streamOn = false
+	stopInvis()
 	stopFlingSpin()
 	S.fly = false
 	stopFly()
